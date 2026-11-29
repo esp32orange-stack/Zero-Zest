@@ -4,7 +4,6 @@ project(zerozest VERSION 0.1.0 LANGUAGES C)
 option(ZZ_SIM "Build the SDL2 desktop simulator instead of the fbdev/evdev device build" OFF)
 set(ZZ_LVGL_TAG "v9.5.0" CACHE STRING "LVGL git tag (used when third_party/lvgl is absent)")
 set(ZZ_DEB_ARCH "arm64" CACHE STRING "Debian architecture field")
-# Where the launcher looks for the icon. Mirror CardputerZero/template's example app if it differs.
 set(ZZ_ICON_DIR "usr/share/APPLaunch/share/images" CACHE STRING "Install dir (no leading /) of zerozest.png")
 
 set(CMAKE_C_STANDARD 11)
@@ -13,14 +12,15 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# ---- LVGL ----
+# ---- LVGL (EXCLUDE_FROM_ALL stops LVGL headers from being packed into the .deb) ----
 set(LV_CONF_PATH "${CMAKE_SOURCE_DIR}/lv_conf.h" CACHE PATH "" FORCE)
 if(EXISTS "${CMAKE_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
   add_subdirectory(third_party/lvgl EXCLUDE_FROM_ALL)
 else()
   include(FetchContent)
   FetchContent_Declare(lvgl GIT_REPOSITORY https://github.com/lvgl/lvgl.git
-                            GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE)
+                            GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE
+                            EXCLUDE_FROM_ALL)
   FetchContent_MakeAvailable(lvgl)
 endif()
 target_compile_definitions(lvgl PUBLIC LV_CONF_PATH="${LV_CONF_PATH}")
