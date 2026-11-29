@@ -18,10 +18,8 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
   add_subdirectory(third_party/lvgl EXCLUDE_FROM_ALL)
 else()
   include(FetchContent)
-  set(LVGL_REPO "https://github.com")
-  FetchContent_Declare(lvgl GIT_REPOSITORY ${LVGL_REPO}
-                            GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE
-                            EXCLUDE_FROM_ALL)
+  FetchContent_Declare(lvgl GIT_REPOSITORY https://github.com
+                            GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(lvgl)
 endif()
 target_compile_definitions(lvgl PUBLIC LV_CONF_PATH="${LV_CONF_PATH}")
@@ -41,15 +39,19 @@ if(ZZ_SIM)
   target_link_libraries(zerozest PRIVATE ${SDL2_LIBRARIES})
 endif()
 
-# ---- install layout (relative: CPack installs under "/") ----
+# ---- install layout (COMPONENT app excludes LVGL headers from .deb) ----
 set(ZZ_ICON_PATH "/${ZZ_ICON_DIR}/zerozest.png")
 configure_file(packaging/zerozest.desktop.in ${CMAKE_BINARY_DIR}/zerozest.desktop @ONLY)
-install(TARGETS zerozest RUNTIME DESTINATION usr/share/APPLaunch/bin)
-install(FILES ${CMAKE_BINARY_DIR}/zerozest.desktop DESTINATION usr/share/APPLaunch/applications)
-install(FILES assets/zerozest.png DESTINATION ${ZZ_ICON_DIR})
+install(TARGETS zerozest RUNTIME DESTINATION usr/share/APPLaunch/bin COMPONENT app)
+install(FILES ${CMAKE_BINARY_DIR}/zerozest.desktop DESTINATION usr/share/APPLaunch/applications COMPONENT app)
+install(FILES assets/zerozest.png DESTINATION ${ZZ_ICON_DIR} COMPONENT app)
 
 # ---- CPack / .deb ----
 set(CPACK_GENERATOR "DEB")
+set(CPACK_COMPONENTS_ALL app)
+set(CPACK_DEB_COMPONENT_INSTALL ON)
+set(CPACK_DEBIAN_APP_PACKAGE_NAME "zerozest")
+set(CPACK_DEBIAN_APP_FILE_NAME "zerozest_${PROJECT_VERSION}_${ZZ_DEB_ARCH}.deb")
 set(CPACK_PACKAGE_NAME "zerozest")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_CONTACT "esp32orange-stack <esp32orange-stack@://github.com>")
