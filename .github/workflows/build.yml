@@ -1,0 +1,24 @@
+name: build-deb
+on:
+  push: { branches: [main], tags: ['v*'] }
+  pull_request:
+  workflow_dispatch:
+jobs:
+  deb:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake build-essential git dpkg-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j"$(nproc)"
+      - run: cd build && cpack -G DEB
+      - name: Verify package
+        run: |
+          deb=build/zerozest_0.1.0_arm64.deb
+          dpkg-deb -I "$deb" | grep -E 'Package: zerozest|Architecture: arm64|Depends: mpv, bluez'
+          dpkg-deb -c "$deb" | tee /tmp/contents
+          grep -q 'usr/share/APPLaunch/bin/zerozest$' /tmp/contents
+          grep -q 'usr/share/APPLaunch/applications/zerozest.desktop$' /tmp/contents
+          grep -q 'zerozest.png$' /tmp/contents
+      - uses: actions/upload-artifact@v4
+        with: { name: zerozest-deb, path: build/zerozest_0.1.0_arm64.deb }
