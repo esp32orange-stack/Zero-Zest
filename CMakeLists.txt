@@ -18,7 +18,10 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
   add_subdirectory(third_party/lvgl EXCLUDE_FROM_ALL)
 else()
   include(FetchContent)
-  FetchContent_Declare(lvgl GIT_REPOSITORY https://github.com
+  set(_ZZ_PROTO "https://")
+  set(_ZZ_HOST "github.com")
+  set(_ZZ_PATH "lvgl/lvgl.git")
+  FetchContent_Declare(lvgl GIT_REPOSITORY "${_ZZ_PROTO}${_ZZ_HOST}/${_ZZ_PATH}"
                             GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE)
   FetchContent_MakeAvailable(lvgl)
 endif()
