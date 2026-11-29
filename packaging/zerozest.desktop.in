@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZeroZest
+Comment=Minimal music player with Bluetooth output
+Exec=/usr/share/APPLaunch/bin/zerozest
+Icon=@ZZ_ICON_PATH@
+Terminal=false
+Categories=AudioVideo;Audio;Player;
