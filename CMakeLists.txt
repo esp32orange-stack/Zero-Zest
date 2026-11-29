@@ -12,13 +12,13 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# ---- LVGL (EXCLUDE_FROM_ALL stops LVGL headers from being packed into the .deb) ----
+# ---- LVGL ----
 set(LV_CONF_PATH "${CMAKE_SOURCE_DIR}/lv_conf.h" CACHE PATH "" FORCE)
 if(EXISTS "${CMAKE_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
   add_subdirectory(third_party/lvgl EXCLUDE_FROM_ALL)
 else()
   include(FetchContent)
-  FetchContent_Declare(lvgl GIT_REPOSITORY https://github.com/lvgl/lvgl.git
+  FetchContent_Declare(lvgl GIT_REPOSITORY https://github.com
                             GIT_TAG ${ZZ_LVGL_TAG} GIT_SHALLOW TRUE
                             EXCLUDE_FROM_ALL)
   FetchContent_MakeAvailable(lvgl)
@@ -51,7 +51,7 @@ install(FILES assets/zerozest.png DESTINATION ${ZZ_ICON_DIR})
 set(CPACK_GENERATOR "DEB")
 set(CPACK_PACKAGE_NAME "zerozest")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_CONTACT "ZeroZest Maintainers <maintainers@zerozest.invalid>")
+set(CPACK_PACKAGE_CONTACT "esp32orange-stack <esp32orange-stack@://github.com>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Minimal music player with Bluetooth output for CardputerZero")
 set(CPACK_PACKAGE_DESCRIPTION "ZeroZest plays music from ~/Music through mpv, with a 320x150 LVGL interface\n and Bluetooth/headphone-jack output switching, built for the CardputerZero keyboard.")
 set(CPACK_PACKAGING_INSTALL_PREFIX "/")
